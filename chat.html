@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Assistant - ServiceAI</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/typed.js/2.0.12/typed.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        
+        * {
+            font-family: 'Inter', sans-serif;
+        }
+        
+        .nav-blur {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+        }
+        
+        .chat-container {
+            height: calc(100vh - 200px);
+            min-height: 600px;
+        }
+        
+        .message {
+            animation: slideInMessage 0.3s ease-out;
+        }
+        
+        @keyframes slideInMessage {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .typing-indicator {
+            animation: pulse 1.5s infinite;
+        }
+        
+        .ai-avatar {
+            background: linear-gradient(135deg, #2563eb, #1d4ed8);
+        }
+        
+        .user-avatar {
+            background: linear-gradient(135deg, #10b981, #059669);
+        }
+        
+        .quick-action {
+            transition: all 0.2s ease;
+        }
+        
+        .quick-action:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+        
+        .chat-input {
+            resize: none;
+            overflow-y: auto;
+            max-height: 120px;
+        }
+        
+        .service-suggestion {
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .service-suggestion:hover {
+            transform: scale(1.02);
+            box-shadow: 0 8px 25px rgba(37, 99, 235, 0.15);
+        }
+        
+        .feature-card {
+            transition: all 0.3s ease;
+        }
+        
+        .feature-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+        }
+        
+        .ai-thinking {
+            animation: thinking 2s infinite;
+        }
+        
+        @keyframes thinking {
+            0%, 100% { opacity: 0.5; }
+            50% { opacity: 1; }
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <!-- Navigation -->
+    <nav class="fixed top-0 w-full z-50 nav-blur border-b border-gray-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center">
+                    <div class="flex-shrink-0">
+                        <h1 class="text-2xl font-bold text-gray-900">ServiceAI</h1>
+                    </div>
+                </div>
+                <div class="hidden md:block">
+                    <div class="ml-10 flex items-baseline space-x-4">
+                        <a href="index.html" class="text-gray-500 hover:text-blue-600 px-3 py-2 rounded-md text-sm font-medium transition-colors">Home</a>
+                        <a href="providers.html" class="text-gray-500 hover:text-blue-600 px-3 py-2 rounded-md text-sm font-medium transition-colors">Providers</a>
+                        <a href="chat.html" class="text-gray-900 hover:text-blue-600 px-3 py-2 rounded-md text-sm font-medium transition-colors">AI Assistant</a>
+                        <a href="payment.html" class="text-gray-500 hover:text-blue-600 px-3 py-2 rounded-md text-sm font-medium transition-colors">Pricing</a>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <button class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors">
+                        Get Started
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Header Section -->
+    <section class="pt-24 pb-8 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-8">
+                <h1 class="text-4xl font-bold text-gray-900 mb-4">AI Assistant</h1>
+                <p class="text-xl text-gray-600 max-w-3xl mx-auto">
+                    Get instant help, quotes, and recommendations from our intelligent AI assistant
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Main Chat Interface -->
+    <section class="pb-20">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid lg:grid-cols-3 gap-8">
+                <!-- Chat Window -->
+                <div class="lg:col-span-2">
+                    <div class="bg-white rounded-2xl shadow-xl h-full">
+                        <!-- Chat Header -->
+                        <div class="bg-gradient-to-r from-blue-600 to-blue-700 text-white p-6 rounded-t-2xl">
+                            <div class="flex items-center space-x-4">
+                                <div class="w-12 h-12 ai-avatar rounded-full flex items-center justify-center">
+                                    <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path>
+                                    </svg>
+                                </div>
+                                <div>
+                                    <h2 class="text-xl font-semibold">ServiceAI Assistant</h2>
+                                    <p class="text-blue-100 text-sm">Online and ready to help</p>
+                                </div>
+                                <div class="ml-auto">
+                                    <div class="flex items-center space-x-2">
+                                        <div class="w-3 h-3 bg-green-400 rounded-full animate-pulse"></div>
+                                        <span class="text-sm text-blue-100">Active</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Chat Messages -->
+                        <div class="chat-container flex flex-col">
+                            <div id="chat-messages" class="flex-1 p-6 overflow-y-auto space-y-4">
+                                <!-- Welcome message -->
+                                <div class="message flex items-start space-x-3">
+                                    <div class="w-8 h-8 ai-avatar rounded-full flex items-center justify-center flex-shrink-0">
+                                        <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path>
+                                        </svg>
+                                    </div>
+                                    <div class="bg-gray-100 rounded-lg p-4 max-w-xs lg:max-w-md">
+                                        <p class="text-gray-800">Hello! I'm your AI assistant. I can help you with:</p>
+                                        <ul class="mt-2 text-sm text-gray-600 space-y-1">
+                                            <li>• Finding service providers</li>
+                                            <li>• Getting instant quotes</li>
+                                            <li>• Booking appointments</li>
+                                            <li>• Answering your questions</li>
+                                        </ul>
+                                        <p class="mt-3 text-gray-800">What can I help you with today?</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Quick Actions -->
+                            <div class="border-t border-gray-200 p-4">
+                                <div class="flex flex-wrap gap-2 mb-4">
+                                    <button onclick="sendQuickAction('Get a quote')" class="quick-action px-4 py-2 bg-blue-100 text-blue-700 rounded-full text-sm hover:bg-blue-200 transition-colors">
+                                        💰 Get a quote
+                                    </button>
+                                    <button onclick="sendQuickAction('Find providers')" class="quick-action px-4 py-2 bg-green-100 text-green-700 rounded-full text-sm hover:bg-green-200 transition-colors">
+                                        🔍 Find providers
+                                    </button>
+                                    <button onclick="sendQuickAction('Book a service')" class="quick-action px-4 py-2 bg-purple-100 text-purple-700 rounded-full text-sm hover:bg-purple-200 transition-colors">
+                                        📅 Book a service
+                                    </button>
+                                    <button onclick="sendQuickAction('Emergency help')" class="quick-action px-4 py-2 bg-red-100 text-red-700 rounded-full text-sm hover:bg-red-200 transition-colors">
+                                        🚨 Emergency help
+                                    </button>
+                                    <button onclick="sendQuickAction('Check pricing')" class="quick-action px-4 py-2 bg-yellow-100 text-yellow-700 rounded-full text-sm hover:bg-yellow-200 transition-colors">
+                                        💳 Check pricing
+                                    </button>
+                                </div>
+
+                                <!-- Chat Input -->
+                                <div class="flex space-x-3">
+                                    <textarea 
+                                        id="chat-input" 
+                                        placeholder="Type your message..." 
+                                        class="chat-input flex-1 px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 resize-none"
+                                        rows="1"
+                                    ></textarea>
+                                    <button 
+                                        onclick="sendMessage()" 
+                                        class="px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors flex items-center justify-center"
+                                    >
+                                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"></path>
+                                        </svg>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- AI Features & Suggestions -->
+                <div class="space-y-6">
+                    <!-- AI Capabilities -->
+                    <div class="bg-white rounded-2xl shadow-lg p-6">
+                        <h3 class="text-lg font-semibold text-gray-900 mb-4">AI Capabilities</h3>
+                        <div class="space-y-3">
+                            <div class="flex items-center space-x-3">
+                                <div class="w-8 h-8 bg-blue-100 rounded-lg flex items-center justify-center">
+                                    <svg class="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                                    </svg>
+                                </div>
+                                <div>
+                                    <div class="font-medium text-gray-900">Smart Matching</div>
+                                    <div class="text-sm text-gray-600">Finds perfect providers</div>
+                                </div>
+                            </div>
+                            
+                            <div class="flex items-center space-x-3">
+                                <div class="w-8 h-8 bg-green-100 rounded-lg flex items-center justify-center">
+                                    <svg class="w-4 h-4 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1"></path>
+                                    </svg>
+                                </div>
+                                <div>
+                                    <div class="font-medium text-gray-900">Instant Quotes</div>
+                                    <div class="text-sm text-gray-600">Real-time pricing</div>
+                                </div>
+                            </div>
+                            
+                            <div class="flex items-center space-x-3">
+                                <div class="w-8 h-8 bg-purple-100 rounded-lg flex items-center justify-center">
+                                    <svg class="w-4 h-4 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3a2 2 0 012-2h4a2 2 0 012 2v4m-6 0h6m-6 0l-1 12a2 2 0 002 2h6a2 2 0 002-2L15 7"></path>
+                                    </svg>
+                                </div>
+                                <div>
+                                    <div class="font-medium text-gray-900">24/7 Availability</div>
+                                    <div class="text-sm text-gray-600">Always ready to help</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Popular Services -->
+                    <div class="bg-white rounded-2xl shadow-lg p-6">
+                        <h3 class="text-lg font-semibold text-gray-900 mb-4">Popular Services</h3>
+                        <div class="space-y-3">
+                            <div class="service-suggestion bg-gray-50 rounded-lg p-4" onclick="sendQuickAction('I need electrical work')">
+                                <div class="flex items-center space-x-3">
+                                    <div class="w-10 h-10 bg-yellow-100 rounded-lg flex items-center justify-center">
+                                        <svg class="w-5 h-5 text-yellow-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                                        </svg>
+                                    </div>
+                                    <div>
+                                        <div class="font-medium text-gray-900">Electrical Work</div>
+                                        <div class="text-sm text-gray-600">From $89/hr</div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="service-suggestion bg-gray-50 rounded-lg p-4" onclick="sendQuickAction('I need plumbing services')">
+                                <div class="flex items-center space-x-3">
+                                    <div class="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center">
+                                        <svg class="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"></path>
+                                        </svg>
+                                    </div>
+                                    <div>
+                                        <div class="font-medium text-gray-900">Plumbing Services</div>
+                                        <div class="text-sm text-gray-600">From $79/hr</div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="service-suggestion bg-gray-50 rounded-lg p-4" onclick="sendQuickAction('I need HVAC service')">
+                                <div class="flex items-center space-x-3">
+                                    <div class="w-10 h-10 bg-green-100 rounded-lg flex items-center justify-center">
+                                        <svg class="w-5 h-5 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                        </svg>
+                                    </div>
+                                    <div>
+                                        <div class="font-medium text-gray-900">HVAC Services</div>
+                                        <div class="text-sm text-gray-600">From $129/hr</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Recent Conversations -->
+                    <div class="bg-white rounded-2xl shadow-lg p-6">
+                        <h3 class="text-lg font-semibold text-gray-900 mb-4">Recent Questions</h3>
+                        <div class="space-y-3">
+                            <div class="text-sm text-gray-600 p-3 bg-gray-50 rounded-lg cursor-pointer hover:bg-gray-100 transition-colors" onclick="sendQuickAction('How much does electrical work cost?')">
+                                "How much does electrical work cost?"
+                            </div>
+                            <div class="text-sm text-gray-600 p-3 bg-gray-50 rounded-lg cursor-pointer hover:bg-gray-100 transition-colors" onclick="sendQuickAction('Do you have emergency plumbers?')">
+                                "Do you have emergency plumbers?"
+                            </div>
+                            <div class="text-sm text-gray-600 p-3 bg-gray-50 rounded-lg cursor-pointer hover:bg-gray-100 transition-colors" onclick="sendQuickAction('What are your hours?')">
+                                "What are your hours?"
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-gray-900 text-white py-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center">
+                <h3 class="text-2xl font-bold mb-4">ServiceAI</h3>
+                <p class="text-gray-400 mb-8">Smart services for a smarter world</p>
+                <div class="border-t border-gray-800 pt-8">
+                    <p class="text-gray-500">© 2025 ServiceAI. All rights reserved.</p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Chat functionality
+        let chatMessages = [];
+        let isTyping = false;
+
+        // Initialize the chat
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeChatInput();
+            loadChatHistory();
+        });
+
+        // Initialize chat input
+        function initializeChatInput() {
+            const input = document.getElementById('chat-input');
+            input.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault();
+                    sendMessage();
+                }
+            });
+
+            input.addEventListener('input', function() {
+                this.style.height = 'auto';
+                this.style.height = this.scrollHeight + 'px';
+            });
+        }
+
+        // Send message
+        function sendMessage() {
+            const input = document.getElementById('chat-input');
+            const message = input.value.trim();
+            
+            if (message && !isTyping) {
+                addUserMessage(message);
+                input.value = '';
+                input.style.height = 'auto';
+                
+                // Show typing indicator
+                showTypingIndicator();
+                
+                // Generate AI response
+                setTimeout(() => {
+                    hideTypingIndicator();
+                    const response = generateAIResponse(message);
+                    addAIMessage(response);
+                }, 1500);
+            }
+        }
+
+        // Send quick action
+        function sendQuickAction(action) {
+            addUserMessage(action);
+            
+            // Show typing indicator
+            showTypingIndicator();
+            
+            // Generate AI response
+            setTimeout(() => {
+                hideTypingIndicator();
+                const response = generateAIResponse(action);
+                addAIMessage(response);
+            }, 1000);
+        }
+
+        // Add user message
+        function addUserMessage(message) {
+            const messagesContainer = document.getElementById('chat-messages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = 'message flex items-start space-x-3 justify-end';
+            
+            messageDiv.innerHTML = `
+                <div class="bg-blue-600 text-white rounded-lg p-4 max-w-xs lg:max-w-md">
+                    <p>${message}</p>
+                </div>
+                <div class="w-8 h-8 user-avatar rounded-full flex items-center justify-center flex-shrink-0">
+                    <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
+                    </svg>
+                </div>
+            `;
+            
+            messagesContainer.appendChild(messageDiv);
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+            
+            chatMessages.push({ type: 'user', message: message });
+        }
+
+        // Add AI message
+        function addAIMessage(message) {
+            const messagesContainer = document.getElementById('chat-messages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = 'message flex items-start space-x-3';
+            
+            messageDiv.innerHTML = `
+                <div class="w-8 h-8 ai-avatar rounded-full flex items-center justify-center flex-shrink-0">
+                    <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path>
+                    </svg>
+                </div>
+                <div class="bg-gray-100 rounded-lg p-4 max-w-xs lg:max-w-md">
+                    ${message}
+                </div>
+            `;
+            
+            messagesContainer.appendChild(messageDiv);
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+            
+            chatMessages.push({ type: 'ai', message: message });
+        }
+
+        // Show typing indicator
+        function showTypingIndicator() {
+            isTyping = true;
+            const messagesContainer = document.getElementById('chat-messages');
+            const typingDiv = document.createElement('div');
+            typingDiv.id = 'typing-indicator';
+            typingDiv.className = 'message flex items-start space-x-3';
+            
+            typingDiv.innerHTML = `
+                <div class="w-8 h-8 ai-avatar rounded-full flex items-center justify-center flex-shrink-0">
+                    <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path>
+                    </svg>
+                </div>
+                <div class="bg-gray-100 rounded-lg p-4">
+                    <div class="flex space-x-1">
+                        <div class="w-2 h-2 bg-gray-400 rounded-full typing-indicator"></div>
+                        <div class="w-2 h-2 bg-gray-400 rounded-full typing-indicator" style="animation-delay: 0.2s;"></div>
+                        <div class="w-2 h-2 bg-gray-400 rounded-full typing-indicator" style="animation-delay: 0.4s;"></div>
+                    </div>
+                </div>
+            `;
+            
+            messagesContainer.appendChild(typingDiv);
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }
+
+        // Hide typing indicator
+        function hideTypingIndicator() {
+            isTyping = false;
+            const typingIndicator = document.getElementById('typing-indicator');
+            if (typingIndicator) {
+                typingIndicator.remove();
+            }
+        }
+
+        // Generate AI response
+        function generateAIResponse(message) {
+            const lowerMessage = message.toLowerCase();
+            
+            // Greetings
+            if (lowerMessage.includes('hello') || lowerMessage.includes('hi') || lowerMessage.includes('hey')) {
+                return `<p>Hello! How can I help you today? I can assist with finding service providers, getting quotes, or answering any questions about our services.</p>`;
+            }
+            
+            // Pricing and quotes
+            if (lowerMessage.includes('quote') || lowerMessage.includes('price') || lowerMessage.includes('cost')) {
+                return `
+                    <p>I'd be happy to provide a quote! Our pricing varies by service type:</p>
+                    <ul class="mt-2 space-y-1">
+                        <li>• Electrical services: $89-$125/hr</li>
+                        <li>• Plumbing services: $79-$115/hr</li>
+                        <li>• HVAC services: $129-$165/hr</li>
+                        <li>• Appliance repair: $95-$140/hr</li>
+                    </ul>
+                    <p class="mt-3">What specific service do you need? I can give you a more accurate quote.</p>
+                `;
+            }
+            
+            // Finding providers
+            if (lowerMessage.includes('find') || lowerMessage.includes('provider') || lowerMessage.includes('technician')) {
+                return `
+                    <p>I can help you find the perfect service provider! We have verified professionals in your area.</p>
+                    <p class="mt-2">What type of service do you need?</p>
+                    <ul class="mt-2 space-y-1">
+                        <li>• Electrical work</li>
+                        <li>• Plumbing services</li>
+                        <li>• HVAC repair</li>
+                        <li>• Appliance repair</li>
+                    </ul>
+                `;
+            }
+            
+            // Booking services
+            if (lowerMessage.includes('book') || lowerMessage.includes('schedule') || lowerMessage.includes('appointment')) {
+                return `
+                    <p>Great! I can help you book a service appointment. Let me gather some information:</p>
+                    <ol class="mt-2 space-y-1">
+                        <li>1. What service do you need?</li>
+                        <li>2. What's your location?</li>
+                        <li>3. When would you like the service?</li>
+                        <li>4. Any specific details about the job?</li>
+                    </ol>
+                    <p class="mt-3">You can also visit our <a href="index.html#service-request" class="text-blue-600 hover:underline">service request page</a> to book directly.</p>
+                `;
+            }
+            
+            // Emergency services
+            if (lowerMessage.includes('emergency') || lowerMessage.includes('urgent') || lowerMessage.includes('asap')) {
+                return `
+                    <p>🚨 I understand you need emergency service! We have providers available 24/7 for urgent situations.</p>
+                    <p class="mt-2"><strong>Emergency services include:</strong></p>
+                    <ul class="mt-1 space-y-1">
+                        <li>• Electrical emergencies (power outages, exposed wires)</li>
+                        <li>• Plumbing emergencies (burst pipes, flooding)</li>
+                        <li>• HVAC emergencies (no heat/AC in extreme weather)</li>
+                    </ul>
+                    <p class="mt-3">⚡ Emergency response time: 30-60 minutes</p>
+                    <p class="mt-1">💰 Emergency rates apply (+50% surcharge)</p>
+                    <p class="mt-3">What's your emergency? I can dispatch someone immediately.</p>
+                `;
+            }
+            
+            // Electrical services
+            if (lowerMessage.includes('electrical') || lowerMessage.includes('electrician') || lowerMessage.includes('wiring')) {
+                return `
+                    <p>⚡ I can connect you with expert electricians in your area!</p>
+                    <p class="mt-2"><strong>Our electrical services include:</strong></p>
+                    <ul class="mt-1 space-y-1">
+                        <li>• Installation & repairs</li>
+                        <li>• Panel upgrades</li>
+                        <li>• Safety inspections</li>
+                        <li>• Smart home setup</li>
+                        <li>• Emergency electrical work</li>
+                    </ul>
+                    <p class="mt-3">💡 Average cost: $89-$125/hr</p>
+                    <p class="mt-1">⏰ Response time: 15-45 minutes</p>
+                    <p class="mt-3">Would you like me to find available electricians near you?</p>
+                `;
+            }
+            
+            // Plumbing services
+            if (lowerMessage.includes('plumbing') || lowerMessage.includes('plumber') || lowerMessage.includes('leak')) {
+                return `
+                    <p>🔧 I can connect you with professional plumbers in your area!</p>
+                    <p class="mt-2"><strong>Our plumbing services include:</strong></p>
+                    <ul class="mt-1 space-y-1">
+                        <li>• Leak detection & repair</li>
+                        <li>• Drain cleaning</li>
+                        <li>• Water heater service</li>
+                        <li>• Pipe installation</li>
+                        <li>• Emergency plumbing</li>
+                    </ul>
+                    <p class="mt-3">💧 Average cost: $79-$115/hr</p>
+                    <p class="mt-1">⏰ Response time: 20-50 minutes</p>
+                    <p class="mt-3">Do you have a specific plumbing issue I can help with?</p>
+                `;
+            }
+            
+            // HVAC services
+            if (lowerMessage.includes('hvac') || lowerMessage.includes('heating') || lowerMessage.includes('air conditioning') || lowerMessage.includes('ac')) {
+                return `
+                    <p>🌡️ I can connect you with HVAC specialists in your area!</p>
+                    <p class="mt-2"><strong>Our HVAC services include:</strong></p>
+                    <ul class="mt-1 space-y-1">
+                        <li>• AC installation & repair</li>
+                        <li>• Heating system service</li>
+                        <li>• Maintenance plans</li>
+                        <li>• Energy efficiency upgrades</li>
+                        <li>• Emergency HVAC service</li>
+                    </ul>
+                    <p class="mt-3">❄️ Average cost: $129-$165/hr</p>
+                    <p class="mt-1">⏰ Response time: 30-60 minutes</p>
+                    <p class="mt-3">What HVAC service do you need?</p>
+                `;
+            }
+            
+            // Hours and availability
+            if (lowerMessage.includes('hours') || lowerMessage.includes('open') || lowerMessage.includes('available')) {
+                return `
+                    <p>🕐 We're available 24/7 for your convenience!</p>
+                    <p class="mt-2"><strong>Our availability:</strong></p>
+                    <ul class="mt-1 space-y-1">
+                        <li>• Regular service: 7 AM - 10 PM</li>
+                        <li>• Emergency service: 24/7</li>
+                        <li>• AI Assistant: Always online</li>
+                    </ul>
+                    <p class="mt-3">You can book services anytime through our website or chat with me for immediate assistance!</p>
+                `;
+            }
+            
+            // Payment and billing
+            if (lowerMessage.includes('payment') || lowerMessage.includes('pay') || lowerMessage.includes('billing')) {
+                return `
+                    <p>💳 We offer flexible payment options for your convenience!</p>
+                    <p class="mt-2"><strong>Payment methods accepted:</strong></p>
+                    <ul class="mt-1 space-y-1">
+                        <li>• Credit/debit cards</li>
+                        <li>• Digital wallets</li>
+                        <li>• Bank transfers</li>
+                        <li>• Cash (for some providers)</li>
+                    </ul>
+                    <p class="mt-3">🔒 All payments are secure and encrypted</p>
+                    <p class="mt-1">📄 You receive detailed invoices</p>
+                    <p class="mt-3">Payment is processed after service completion. Would you like to know more about our billing process?</p>
+                `;
+            }
+            
+            // Default response for unrecognized queries
+            return `
+                <p>I understand you're looking for assistance. Let me help you with that!</p>
+                <p class="mt-2">Here are some things I can help you with:</p>
+                <ul class="mt-2 space-y-1">
+                    <li>• Find service providers in your area</li>
+                    <li>• Get instant price quotes</li>
+                    <li>• Book appointments</li>
+                    <li>• Answer questions about services</li>
+                    <li>• Help with emergencies</li>
+                </ul>
+                <p class="mt-3">What specific service are you looking for? You can also try asking about:</p>
+                <ul class="mt-1 space-y-1">
+                    <li>• Electrical services</li>
+                    <li>• Plumbing services</li>
+                    <li>• HVAC services</li>
+                    <li>• Appliance repair</li>
+                </ul>
+            `;
+        }
+
+        // Load chat history (simulate)
+        function loadChatHistory() {
+            // In a real app, this would load previous conversations
+            console.log('Chat history loaded');
+        }
+
+        // Auto-resize textarea
+        function autoResize(textarea) {
+            textarea.style.height = 'auto';
+            textarea.style.height = textarea.scrollHeight + 'px';
+        }
+    </script>
+</body>
+</html>
